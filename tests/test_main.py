@@ -567,18 +567,18 @@ class Model(models.Model):
             (
                 "models/product.py",
                 'class Product(models.Model):\n    _inherit = "product.product"\n',
-                'Model "product.product" should be in "product_product.py"',
+                "Model 'product.product' should be in 'product_product.py'",
             ),
             ("models/product_product.py", 'class Product(models.Model):\n    _inherit = "product.product"\n', None),
             (
                 "models/base.py",
                 'class Product(models.Model):\n    _inherit = "product.product"\n    _name = "custom.product"\n',
-                'Model "custom.product" should be in "custom_product.py"',
+                "Model 'custom.product' should be in 'custom_product.py'",
             ),
             (
                 "models/product.py",
                 'class Product(models.Model):\n    _inherit: str = "product.product"\n',
-                'Model "product.product" should be in "product_product.py"',
+                "Model 'product.product' should be in 'product_product.py'",
             ),
             (
                 "models/sale_order.py",

@@ -49,7 +49,7 @@ class DevelogersModelFilenameChecker(BaseChecker):
             expected = model_name.replace(".", "_") + ".py"
             if filename != expected:
                 self.add_message(
-                    "odoo-model-filename", node=class_node, args=(f'Model "{model_name}" should be in "{expected}"',)
+                    "odoo-model-filename", node=class_node, args=(f"Model {model_name!r} should be in {expected!r}",)
                 )
 
     @staticmethod
