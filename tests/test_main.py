@@ -565,6 +565,9 @@ class Model(models.Model):
         [
             ("models.Model", '_table = "old_table"', True, 1),
             ("models.Model", '_table: str = "old_table"', True, 1),
+            ("models.Model", "_table: str", True, 0),
+            ("models.Model", "for _table in ():\n        pass", True, 0),
+            ("models.Model", 'if True:\n        _table = "old_table"', True, 0),
             ("models.Model", '_table = "old_table"  # pylint: disable=odoo-explicit-table', True, 0),
             ("models.Model", '_table = "old_table"', False, 0),
             ("models.Model", '_description = "Example"', True, 0),
