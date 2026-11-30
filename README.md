@@ -65,7 +65,7 @@ no-wizard-in-models | No wizard class for model directory. See the complete stru
 no-write-in-compute | Compute method calling `write`. Use `update` instead. | E8135
 odoo-addons-relative-import | Same Odoo module absolute import. You should use relative import with "." instead of "odoo.addons.%s" | W8150
 odoo-exception-warning | `odoo.exceptions.Warning` is a deprecated alias to `odoo.exceptions.UserError` use `from odoo.exceptions import UserError` | R8101
-odoo-model-filename | Model "%s" should be in "%s" | C9101
+odoo-model-filename | Odoo model file layout: %s | C9101
 prefer-env-translation | Better using self.env._ More info at https://github.com/odoo/odoo/pull/174844 | W8161
 print-used | Print used. Use `logger` instead. | W8116
 prohibited-method-override | Prohibited override of "%s" method. | W8107
@@ -124,12 +124,15 @@ To check model filenames explicitly, use:
 pylint --load-plugins=pylint_odoo --disable=all --enable=odoo-model-filename path/to/addon
 ```
 
-The check inspects files directly under `models/` and reports a mismatch when
-the model can be determined from a literal `_name` or `_inherit` string.
-For example, a file extending only `product.product` should be named
-`product_product.py`. The check skips files with multiple distinct models or
-with names derived from Python classes or dynamic declarations. The check is
-disabled by default. Enabling the `odoolint` group also enables this check.
+Develogers uses one technical model per file. The check reports two or more
+distinct models in a file directly under `models/`, including a model and its
+`One2many` child. A file with one model is named after that model, so a file
+extending only `product.product` should be named `product_product.py`.
+
+Model names come from literal `_name` or `_inherit` strings. The check counts
+repeated extensions of the same model once. It skips the filename check when a
+model name is implicit or dynamic. The check is disabled by default. Enabling
+the `odoolint` group also enables it.
 
     pylint --load-plugins=pylint_odoo -e odoolint path/to/test
 

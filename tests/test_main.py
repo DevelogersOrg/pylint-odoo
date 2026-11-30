@@ -83,6 +83,7 @@ EXPECTED_ERRORS = {
     "no-write-in-compute": 16,
     "odoo-addons-relative-import": 4,
     "odoo-exception-warning": 4,
+    "odoo-model-filename": 1,
     "prefer-env-translation": 58,
     "print-used": 1,
     "renamed-field-parameter": 2,
@@ -566,23 +567,31 @@ class Model(models.Model):
             (
                 "models/product.py",
                 'class Product(models.Model):\n    _inherit = "product.product"\n',
-                "product_product.py",
+                'Model "product.product" should be in "product_product.py"',
             ),
             ("models/product_product.py", 'class Product(models.Model):\n    _inherit = "product.product"\n', None),
             (
                 "models/base.py",
                 'class Product(models.Model):\n    _inherit = "product.product"\n    _name = "custom.product"\n',
-                "custom_product.py",
+                'Model "custom.product" should be in "custom_product.py"',
             ),
             (
                 "models/product.py",
                 'class Product(models.Model):\n    _inherit: str = "product.product"\n',
-                "product_product.py",
+                'Model "product.product" should be in "product_product.py"',
             ),
             (
                 "models/sale_order.py",
                 'class Order(models.Model):\n    _name = "sale.order"\n'
-                'class Line(models.Model):\n    _name = "sale.order.line"\n',
+                '    line_ids = fields.One2many("sale.order.line", "order_id")\n'
+                'class Line(models.Model):\n    _name = "sale.order.line"\n'
+                '    order_id = fields.Many2one("sale.order")\n',
+                "Use one Odoo model per file (found sale.order, sale.order.line)",
+            ),
+            (
+                "models/product_product.py",
+                'class Product(models.Model):\n    _inherit = "product.product"\n'
+                'class OtherProduct(models.Model):\n    _inherit = "product.product"\n',
                 None,
             ),
             (
@@ -590,6 +599,13 @@ class Model(models.Model):
                 "class SaleOrder(models.Model):\n    pass\n"
                 'class Line(models.Model):\n    _name = "sale.order.line"\n',
                 None,
+            ),
+            (
+                "models/res_partner.py",
+                "class Unknown(models.Model):\n    _inherit = MODEL\n"
+                'class Partner(models.Model):\n    _inherit = "res.partner"\n'
+                'class Users(models.Model):\n    _inherit = "res.users"\n',
+                "Use one Odoo model per file (found res.partner, res.users)",
             ),
             (
                 "models/customer.py",
@@ -605,13 +621,13 @@ class Model(models.Model):
     def test_odoo_model_filename(self, tmp_path, path, body, expected):
         model_file = tmp_path / path
         model_file.parent.mkdir()
-        model_file.write_text("from odoo import models\n\n" + body, encoding="utf-8")
+        model_file.write_text("from odoo import fields, models\n\n" + body, encoding="utf-8")
         result = self.run_pylint([str(model_file)], ["--disable=all", "--enable=odoo-model-filename"])
         if expected is None:
             assert not result.linter.stats.by_msg
         else:
             assert result.linter.stats.by_msg == {"odoo-model-filename": 1}
-            assert f'should be in "{expected}"' in result.out.getvalue()
+            assert expected in result.out.getvalue()
 
     @pytest.mark.parametrize("expected_error_name", EXPECTED_ERRORS)
     def test_150_check_only_enabled_one_check(self, expected_error_name):

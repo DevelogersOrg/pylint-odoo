@@ -7,9 +7,9 @@ from .odoo_addons import OdooAddons
 
 ODOO_MSGS = {
     "C9101": (
-        'Model "%s" should be in "%s"',
+        "Odoo model file layout: %s",
         "odoo-model-filename",
-        "Name the Python file after its main Odoo model, replacing dots with underscores.",
+        "Use one Odoo model per file and name the file after the model, replacing dots with underscores.",
         {"default_enabled": False},
     ),
 }
@@ -29,28 +29,33 @@ class DevelogersModelFilenameChecker(BaseChecker):
             return
 
         models = {}
+        unresolved = False
         for child in node.body:
             if not isinstance(child, nodes.ClassDef) or not self.get_odoo_models_class(child):
                 continue
-            if "_name" not in child.locals and "_inherit" not in child.locals:
-                return
             model_name = self._get_literal_model_name(child)
             if model_name is None:
-                return
-            models[model_name] = child
+                unresolved = True
+                continue
+            models.setdefault(model_name, child)
 
-        # A related model can share the main model's file. With multiple
-        # different models, the main one cannot be inferred reliably.
-        if len(models) == 1:
+        if len(models) > 1:
+            model_names = ", ".join(sorted(models))
+            self.add_message(
+                "odoo-model-filename", node=node, args=(f"Use one Odoo model per file (found {model_names})",)
+            )
+        elif models and not unresolved:
             model_name, class_node = next(iter(models.items()))
             expected = model_name.replace(".", "_") + ".py"
             if filename != expected:
-                self.add_message("odoo-model-filename", node=class_node, args=(model_name, expected))
+                self.add_message(
+                    "odoo-model-filename", node=class_node, args=(f'Model "{model_name}" should be in "{expected}"',)
+                )
 
     @staticmethod
     def _get_literal_model_name(class_node):
         attribute = "_name" if "_name" in class_node.locals else "_inherit"
-        assignments = class_node.locals[attribute]
+        assignments = class_node.locals.get(attribute, ())
         if len(assignments) != 1:
             return None
         assignment = assignments[0].parent
