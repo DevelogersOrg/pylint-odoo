@@ -576,7 +576,7 @@ class Model(models.Model):
             ),
             (
                 "models/product.py",
-                'class Product(models.Model):\n    _inherit: list = ["product.product"]\n',
+                'class Product(models.Model):\n    _inherit: str = "product.product"\n',
                 "product_product.py",
             ),
             (
@@ -586,14 +586,14 @@ class Model(models.Model):
                 None,
             ),
             (
-                "models/sales.py",
-                'class Order(models.Model):\n    _name = "sale.order"\n'
+                "models/sale_order.py",
+                "class SaleOrder(models.Model):\n    pass\n"
                 'class Line(models.Model):\n    _name = "sale.order.line"\n',
                 None,
             ),
             (
-                "models/product.py",
-                'class Product(models.Model):\n    _inherit = ["product.product", "mail.thread"]\n',
+                "models/customer.py",
+                'class Customer(models.Model):\n    _inherit = ["res.partner"]\n',
                 None,
             ),
             ("models/product.py", "class Product(models.Model):\n    _inherit = MODEL\n", None),

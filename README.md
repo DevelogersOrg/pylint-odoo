@@ -124,11 +124,12 @@ To check model filenames explicitly, use:
 pylint --load-plugins=pylint_odoo --disable=all --enable=odoo-model-filename path/to/addon
 ```
 
-The check inspects files in `models/` and reports a mismatch when the file's
-model can be determined unambiguously from `_name` or `_inherit`.
+The check inspects files directly under `models/` and reports a mismatch when
+the model can be determined from a literal `_name` or `_inherit` string.
 For example, a file extending only `product.product` should be named
-`product_product.py`. Files with multiple different models or dynamic model
-declarations are skipped. The check is disabled by default.
+`product_product.py`. The check skips files with multiple distinct models or
+with names derived from Python classes or dynamic declarations. The check is
+disabled by default. Enabling the `odoolint` group also enables this check.
 
     pylint --load-plugins=pylint_odoo -e odoolint path/to/test
 

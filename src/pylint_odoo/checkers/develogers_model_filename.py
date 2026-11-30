@@ -33,7 +33,7 @@ class DevelogersModelFilenameChecker(BaseChecker):
             if not isinstance(child, nodes.ClassDef) or not self.get_odoo_models_class(child):
                 continue
             if "_name" not in child.locals and "_inherit" not in child.locals:
-                continue
+                return
             model_name = self._get_literal_model_name(child)
             if model_name is None:
                 return
@@ -57,8 +57,6 @@ class DevelogersModelFilenameChecker(BaseChecker):
         if not isinstance(assignment, (nodes.Assign, nodes.AnnAssign)) or assignment.parent is not class_node:
             return None
         value = assignment.value
-        if attribute == "_inherit" and isinstance(value, (nodes.List, nodes.Tuple)) and len(value.elts) == 1:
-            value = value.elts[0]
         if isinstance(value, nodes.Const) and isinstance(value.value, str) and value.value:
             return value.value
         return None
