@@ -118,22 +118,6 @@ Add to your ".pre-commit-config.yaml" configuration file the following input
 
 # Usage
 
-To check model filenames explicitly, use:
-
-```bash
-pylint --load-plugins=pylint_odoo --disable=all --enable=odoo-model-filename path/to/addon
-```
-
-Develogers uses one technical model per file. The check reports two or more
-distinct models in a file directly under `models/`, including a model and its
-`One2many` child. A file with one model is named after that model, so a file
-extending only `product.product` should be named `product_product.py`.
-
-Model names come from literal `_name` or `_inherit` strings. The check counts
-repeated extensions of the same model once. It skips the filename check when a
-model name is implicit or dynamic. The check is disabled by default. Enabling
-the `odoolint` group also enables it.
-
     pylint --load-plugins=pylint_odoo -e odoolint path/to/test
 
 or use configuration file you can generate the OCA one using the following template repository:
