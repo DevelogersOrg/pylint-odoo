@@ -118,16 +118,6 @@ Add to your ".pre-commit-config.yaml" configuration file the following input
 
 # Usage
 
-Enable `odoo-explicit-table` to review explicit table names on regular Odoo models:
-
-```bash
-pylint --load-plugins=pylint_odoo --disable=all --enable=odoo-explicit-table path/to/addon
-```
-
-For an intentional override, explain the compatibility or SQL requirement near the
-declaration and use a line-level `# pylint: disable=odoo-explicit-table`. Migrate the
-physical table before removing an override from an installed module.
-
     pylint --load-plugins=pylint_odoo -e odoolint path/to/test
 
 or use configuration file you can generate the OCA one using the following template repository:
