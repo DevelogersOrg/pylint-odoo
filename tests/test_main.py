@@ -560,6 +560,29 @@ class Model(models.Model):
             "Only the bare `_` call is reported, neither of the two `_lt` ones nor `self.env._`",
         )
 
+    @pytest.mark.parametrize(
+        "base, declaration, enabled, expected",
+        [
+            ("models.Model", '_table = "old_table"', True, 1),
+            ("models.Model", '_table: str = "old_table"', True, 1),
+            ("models.Model", "_table: str", True, 0),
+            ("models.Model", "for _table in ():\n        pass", True, 0),
+            ("models.Model", 'if True:\n        _table = "old_table"', True, 0),
+            ("models.Model", '_table = "old_table"  # pylint: disable=odoo-explicit-table', True, 0),
+            ("models.Model", '_table = "old_table"', False, 0),
+            ("models.Model", '_description = "Example"', True, 0),
+            ("models.AbstractModel", '_table = "old_table"', True, 0),
+            ("object", '_table = "unrelated"', True, 0),
+        ],
+    )
+    def test_odoo_explicit_table(self, tmp_path, base, declaration, enabled, expected):
+        model_file = tmp_path / "example.py"
+        source = f"from odoo import models\n\nclass Example({base}):\n    {declaration}\n"
+        model_file.write_text(source, encoding="utf-8")
+        options = ["--disable=all", "--enable=odoo-explicit-table"] if enabled else []
+        result = self.run_pylint([str(model_file)], options)
+        assert result.linter.stats.by_msg.get("odoo-explicit-table", 0) == expected
+
     @pytest.mark.parametrize("expected_error_name", EXPECTED_ERRORS)
     def test_150_check_only_enabled_one_check(self, expected_error_name):
         """Checking -d all -e ONLY-ONE-CHECK"""
